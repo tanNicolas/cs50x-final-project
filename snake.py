@@ -34,6 +34,27 @@ class Food:
         return Vector2(x, y)
 
 
+class Snake:
+    def __init__(self):
+        self.body = [Vector2(5, 9), Vector2(6, 9), Vector2(7, 9)]
+
+    def draw(self):
+        for cell in self.body:
+            cell_rect = pygame.Rect(
+                cell.x * cell_size,
+                cell.y * cell_size,
+                cell_size,
+                cell_size,
+            )
+            pygame.draw.rect(
+                screen,
+                DARK_GREEN,
+                cell_rect,
+                0,
+                8
+            )
+
+
 screen = pygame.display.set_mode(
     (cell_size * number_of_cells, cell_size * number_of_cells)
 )
@@ -45,6 +66,8 @@ clock = pygame.time.Clock()
 food = Food()
 food_surface = pygame.image.load("assets/food.png")
 
+snake = Snake()
+
 while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -52,6 +75,7 @@ while True:
             sys.exit(0)
 
     screen.fill(GREEN)
+    snake.draw()
     food.draw()
     pygame.display.update()
     clock.tick(60)
