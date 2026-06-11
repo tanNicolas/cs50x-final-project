@@ -11,8 +11,8 @@ NUMBER_OF_CELLS = 25
 
 
 class Food:
-    def __init__(self):
-        self.position = self.generate_random_position()
+    def __init__(self, snake_body):
+        self.position = self.generate_random_valid_position(snake_body)
 
     def draw(self):
         food_rect = pygame.Rect(
@@ -32,6 +32,12 @@ class Food:
         x = random.randint(0, NUMBER_OF_CELLS - 1)
         y = random.randint(0, NUMBER_OF_CELLS - 1)
         return Vector2(x, y)
+
+    def generate_random_valid_position(self, snake_body):
+        position = self.generate_random_position()
+        while position in snake_body:
+            position = self.generate_random_position()
+        return position
 
 
 class Snake:
@@ -57,7 +63,7 @@ class Snake:
 class Game:
     def __init__(self) -> None:
         self.snake = Snake()
-        self.food = Food()
+        self.food = Food(self.snake.body)
 
     def draw(self):
         self.snake.draw()
@@ -69,7 +75,13 @@ class Game:
     def check_food_eaten(self):
         snake_head = self.snake.body[0]
         if snake_head == self.food.position:
-            print("Eat food")
+            self.food.position = self.food.generate_random_valid_position(
+                self.snake.body
+            )
+            self.snake.body.insert(
+                len(self.snake.body) - 1,
+                self.snake.body[len(self.snake.body) - 1],
+            )
 
 
 screen = pygame.display.set_mode(
