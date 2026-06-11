@@ -6,7 +6,7 @@ pygame.init()
 GREEN = (173, 204, 96)
 DARK_GREEN = (43, 51, 24)
 
-CELL_SIZE = 40
+CELL_SIZE = 30
 NUMBER_OF_CELLS = 25
 
 
@@ -54,6 +54,24 @@ class Snake:
         self.body.insert(0, self.body[0] + self.direction)
 
 
+class Game:
+    def __init__(self) -> None:
+        self.snake = Snake()
+        self.food = Food()
+
+    def draw(self):
+        self.snake.draw()
+        self.food.draw()
+
+    def update(self):
+        self.snake.update()
+
+    def check_food_eaten(self):
+        snake_head = self.snake.body[0]
+        if snake_head == self.food.position:
+            print("Eat food")
+
+
 screen = pygame.display.set_mode(
     (CELL_SIZE * NUMBER_OF_CELLS, CELL_SIZE * NUMBER_OF_CELLS)
 )
@@ -62,33 +80,30 @@ pygame.display.set_caption("Classic Snake")
 
 clock = pygame.time.Clock()
 
-food = Food()
 food_surface = pygame.image.load("assets/food.png")
 SNAKE_UPDATE = pygame.USEREVENT
-pygame.time.set_timer(SNAKE_UPDATE, 200)
-
-snake = Snake()
+pygame.time.set_timer(SNAKE_UPDATE, 100)
+game = Game()
 
 while True:
     for event in pygame.event.get():
         if event.type == SNAKE_UPDATE:
-            snake.update()
+            game.snake.update()
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit(0)
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_UP and snake.direction != Vector2(0, 1):
-                snake.direction = Vector2(0, -1)
-            elif event.key == pygame.K_DOWN and snake.direction != Vector2(0, -1):
-                snake.direction = Vector2(0, 1)
-            elif event.key == pygame.K_RIGHT and snake.direction != Vector2(-1, 0):
-                snake.direction = Vector2(1, 0)
-            elif event.key == pygame.K_LEFT and snake.direction != Vector2(1, 0):
-                snake.direction = Vector2(-1, 0)
-
+            if event.key == pygame.K_UP and game.snake.direction != Vector2(0, 1):
+                game.snake.direction = Vector2(0, -1)
+            elif event.key == pygame.K_DOWN and game.snake.direction != Vector2(0, -1):
+                game.snake.direction = Vector2(0, 1)
+            elif event.key == pygame.K_RIGHT and game.snake.direction != Vector2(-1, 0):
+                game.snake.direction = Vector2(1, 0)
+            elif event.key == pygame.K_LEFT and game.snake.direction != Vector2(1, 0):
+                game.snake.direction = Vector2(-1, 0)
 
     screen.fill(GREEN)
-    snake.draw()
-    food.draw()
+    game.draw()
+    game.check_food_eaten()
     pygame.display.update()
     clock.tick(60)
