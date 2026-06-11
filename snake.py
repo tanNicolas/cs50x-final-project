@@ -39,6 +39,7 @@ class Snake:
     def __init__(self):
         self.body = [Vector2(5, 9), Vector2(6, 9), Vector2(7, 9)]
         self.direction = Vector2(1, 0)
+        self.is_growing = False
 
     def draw(self):
         for cell in self.body:
@@ -51,8 +52,11 @@ class Snake:
             pygame.draw.rect(screen, DARK_GREEN, cell_rect, 0, 8)
 
     def update(self):
-        self.body = self.body[:-1]
         self.body.insert(0, self.body[0] + self.direction)
+        if self.is_growing:
+            self.is_growing = False
+        else:
+            self.body = self.body[:-1]
 
 
 class Game:
@@ -70,13 +74,8 @@ class Game:
     def check_food_eaten(self):
         snake_head = self.snake.body[0]
         if snake_head == self.food.position:
-            self.food.position = self.food.generate_valid_position(
-                self.snake.body
-            )
-            self.snake.body.insert(
-                len(self.snake.body) - 1,
-                self.snake.body[len(self.snake.body) - 1],
-            )
+            self.snake.is_growing = True
+            self.food.position = self.food.generate_valid_position(self.snake.body)
 
 
 screen = pygame.display.set_mode(
