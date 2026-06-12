@@ -41,6 +41,7 @@ class Snake:
         self.body = [Vector2(7, 9), Vector2(6, 9), Vector2(5, 9)]
         self.direction = Vector2(1, 0)
         self.is_growing = False
+        self.snake_visible = False
 
     def draw(self):
         for cell in self.body:
@@ -51,6 +52,7 @@ class Snake:
                 CELL_SIZE,
             )
             pygame.draw.rect(screen, DARK_GREEN, cell_rect, 0, 8)
+        self.snake_visible = True
 
     def update(self):
         self.body.insert(0, self.body[0] + self.direction)
@@ -60,7 +62,9 @@ class Snake:
             self.body = self.body[:-1]
 
     def blink(self):
-        pass
+        if self.snake_visible:
+            self.draw()
+        self.snake_visible = not self.snake_visible
 
 
 class Game:
@@ -69,6 +73,7 @@ class Game:
         self.food = Food(self.snake.body)
         self.score = 0
         self.snake_body_back_up = list(self.snake.body)
+        self.game_active = True
 
     def draw(self):
         self.snake.draw()
@@ -99,12 +104,16 @@ class Game:
         ):
             self.snake.body = game.snake_body_back_up
             pygame.time.set_timer(SNAKE_UPDATE, 0)
+            self.game_active = False
+            pygame.time.set_timer(SNAKE_DEAD, 360, 6)
 
     def check_body_collision(self):
         snake_head = self.snake.body[0]
         if snake_head in self.snake.body[1:]:
-            print("Body collision")
+            self.snake.body = game.snake_body_back_up
             pygame.time.set_timer(SNAKE_UPDATE, 0)
+            self.game_active = False
+            pygame.time.set_timer(SNAKE_DEAD, 360, 6)
 
 
 screen = pygame.display.set_mode(
@@ -134,14 +143,22 @@ while True:
         CELL_SIZE * NUMBER_OF_CELLS,
     )
     pygame.draw.rect(screen, (0, 0, 0), play_area, 5)
-    game.draw()
+    if game.game_active:
+        game.draw()
+    else:
+        game.food.draw()
+        if game.snake.snake_visible:
+            game.snake.draw()
     for event in pygame.event.get():
         if event.type == SNAKE_UPDATE:
             game.update()
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit(0)
+        if event.type == SNAKE_DEAD:
+            game.snake.snake_visible = not game.snake.snake_visible
         if event.type == pygame.KEYDOWN:
+            snake_head = game.snake.body[0]
             if event.key == pygame.K_UP and game.snake.direction != Vector2(0, 1):
                 game.snake.direction = Vector2(0, -1)
             elif event.key == pygame.K_DOWN and game.snake.direction != Vector2(0, -1):
