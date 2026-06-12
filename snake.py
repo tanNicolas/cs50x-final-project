@@ -37,7 +37,7 @@ class Food:
 
 class Snake:
     def __init__(self):
-        self.body = [Vector2(5, 9), Vector2(6, 9), Vector2(7, 9)]
+        self.body = [Vector2(7, 9), Vector2(6, 9), Vector2(5, 9)]
         self.direction = Vector2(1, 0)
         self.is_growing = False
 
@@ -70,12 +70,27 @@ class Game:
 
     def update(self):
         self.snake.update()
+        self.check_food_eaten()
+        self.check_edge_collision()
+        self.check_body_collision()
 
     def check_food_eaten(self):
         snake_head = self.snake.body[0]
         if snake_head == self.food.position:
             self.snake.is_growing = True
             self.food.position = self.food.generate_valid_position(self.snake.body)
+
+    def check_edge_collision(self):
+        snake_head = self.snake.body[0]
+        if snake_head.x == -1 or snake_head.x == NUMBER_OF_CELLS:
+            print("Edge collision")
+        elif snake_head.y == -1 or snake_head.y == NUMBER_OF_CELLS:
+            print("Edge collision")
+
+    def check_body_collision(self):
+        snake_head = self.snake.body[0]
+        if snake_head in self.snake.body[1:]:
+            print("Body collision")
 
 
 screen = pygame.display.set_mode(
@@ -92,9 +107,10 @@ pygame.time.set_timer(SNAKE_UPDATE, 100)
 game = Game()
 
 while True:
+    screen.fill(GREEN)
     for event in pygame.event.get():
         if event.type == SNAKE_UPDATE:
-            game.snake.update()
+            game.update()
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit(0)
@@ -108,8 +124,6 @@ while True:
             elif event.key == pygame.K_LEFT and game.snake.direction != Vector2(1, 0):
                 game.snake.direction = Vector2(-1, 0)
 
-    screen.fill(GREEN)
     game.draw()
-    game.check_food_eaten()
     pygame.display.update()
     clock.tick(60)
