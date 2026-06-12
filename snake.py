@@ -63,6 +63,7 @@ class Game:
     def __init__(self) -> None:
         self.snake = Snake()
         self.food = Food(self.snake.body)
+        self.score = 0
 
     def draw(self):
         self.snake.draw()
@@ -79,6 +80,8 @@ class Game:
         if snake_head == self.food.position:
             self.snake.is_growing = True
             self.food.position = self.food.generate_valid_position(self.snake.body)
+            self.score += 1
+            print(f"SCORE: {self.score}")
 
     def check_edge_collision(self):
         snake_head = self.snake.body[0]
@@ -108,6 +111,7 @@ game = Game()
 
 while True:
     screen.fill(GREEN)
+    game.draw()
     for event in pygame.event.get():
         if event.type == SNAKE_UPDATE:
             game.update()
@@ -124,6 +128,5 @@ while True:
             elif event.key == pygame.K_LEFT and game.snake.direction != Vector2(1, 0):
                 game.snake.direction = Vector2(-1, 0)
 
-    game.draw()
     pygame.display.update()
     clock.tick(60)
