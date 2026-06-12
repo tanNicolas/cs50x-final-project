@@ -8,6 +8,7 @@ DARK_GREEN = (43, 51, 24)
 
 CELL_SIZE = 30
 NUMBER_OF_CELLS = 25
+MARGIN_OFFSET = 50
 
 
 class Food:
@@ -16,8 +17,8 @@ class Food:
 
     def draw(self):
         food_rect = pygame.Rect(
-            self.position.x * CELL_SIZE,
-            self.position.y * CELL_SIZE,
+            MARGIN_OFFSET + self.position.x * CELL_SIZE,
+            MARGIN_OFFSET + self.position.y * CELL_SIZE,
             CELL_SIZE,
             CELL_SIZE,
         )
@@ -44,8 +45,8 @@ class Snake:
     def draw(self):
         for cell in self.body:
             cell_rect = pygame.Rect(
-                cell.x * CELL_SIZE,
-                cell.y * CELL_SIZE,
+                MARGIN_OFFSET + cell.x * CELL_SIZE,
+                MARGIN_OFFSET + cell.y * CELL_SIZE,
                 CELL_SIZE,
                 CELL_SIZE,
             )
@@ -97,8 +98,12 @@ class Game:
 
 
 screen = pygame.display.set_mode(
-    (CELL_SIZE * NUMBER_OF_CELLS, CELL_SIZE * NUMBER_OF_CELLS)
+    (
+        2 * MARGIN_OFFSET + CELL_SIZE * NUMBER_OF_CELLS,
+        2 * MARGIN_OFFSET + CELL_SIZE * NUMBER_OF_CELLS,
+    )
 )
+screen = pygame.display.set_mode((850, 850))
 
 pygame.display.set_caption("Classic Snake")
 
@@ -111,6 +116,13 @@ game = Game()
 
 while True:
     screen.fill(GREEN)
+    play_area = pygame.Rect(
+        MARGIN_OFFSET,
+        MARGIN_OFFSET,
+        CELL_SIZE * NUMBER_OF_CELLS,
+        CELL_SIZE * NUMBER_OF_CELLS,
+    )
+    pygame.draw.rect(screen, (0, 0, 0), play_area, 5)
     game.draw()
     for event in pygame.event.get():
         if event.type == SNAKE_UPDATE:
