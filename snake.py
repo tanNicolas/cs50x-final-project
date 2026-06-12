@@ -59,18 +59,23 @@ class Snake:
         else:
             self.body = self.body[:-1]
 
+    def blink(self):
+        pass
+
 
 class Game:
     def __init__(self) -> None:
         self.snake = Snake()
         self.food = Food(self.snake.body)
         self.score = 0
+        self.snake_body_back_up = list(self.snake.body)
 
     def draw(self):
         self.snake.draw()
         self.food.draw()
 
     def update(self):
+        self.snake_body_back_up = list(self.snake.body)
         self.snake.update()
         self.check_food_eaten()
         self.check_edge_collision()
@@ -86,15 +91,20 @@ class Game:
 
     def check_edge_collision(self):
         snake_head = self.snake.body[0]
-        if snake_head.x == -1 or snake_head.x == NUMBER_OF_CELLS:
-            print("Edge collision")
-        elif snake_head.y == -1 or snake_head.y == NUMBER_OF_CELLS:
-            print("Edge collision")
+        if (
+            snake_head.x == -1
+            or snake_head.x == NUMBER_OF_CELLS
+            or snake_head.y == -1
+            or snake_head.y == NUMBER_OF_CELLS
+        ):
+            self.snake.body = game.snake_body_back_up
+            pygame.time.set_timer(SNAKE_UPDATE, 0)
 
     def check_body_collision(self):
         snake_head = self.snake.body[0]
         if snake_head in self.snake.body[1:]:
             print("Body collision")
+            pygame.time.set_timer(SNAKE_UPDATE, 0)
 
 
 screen = pygame.display.set_mode(
@@ -111,7 +121,8 @@ clock = pygame.time.Clock()
 
 food_surface = pygame.image.load("assets/food.png")
 SNAKE_UPDATE = pygame.USEREVENT
-pygame.time.set_timer(SNAKE_UPDATE, 100)
+SNAKE_DEAD = pygame.USEREVENT + 1
+pygame.time.set_timer(SNAKE_UPDATE, 50)
 game = Game()
 
 while True:
@@ -141,4 +152,4 @@ while True:
                 game.snake.direction = Vector2(-1, 0)
 
     pygame.display.update()
-    clock.tick(60)
+    clock.tick(30)
