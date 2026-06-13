@@ -1,6 +1,7 @@
 import pygame, sys, random
 from pygame.math import Vector2
 
+pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
 
 GREEN = (173, 204, 96)
@@ -107,7 +108,7 @@ class Game:
             self.game_active = False
             collision_sound.play()
 
-            pygame.time.set_timer(SNAKE_DEAD, 360, 6)
+            pygame.time.set_timer(SNAKE_DEAD, 350, 6)
 
     def check_body_collision(self):
         snake_head = self.snake.body[0]
@@ -116,7 +117,7 @@ class Game:
             pygame.time.set_timer(SNAKE_UPDATE, 0)
             self.game_active = False
             collision_sound.play()
-            pygame.time.set_timer(SNAKE_DEAD, 360, 6)
+            pygame.time.set_timer(SNAKE_DEAD, 350, 6)
 
 
 screen = pygame.display.set_mode(
@@ -139,6 +140,8 @@ game = Game()
 pygame.mixer.init()
 collision_sound = pygame.mixer.Sound("assets/gameover.wav")
 food_sound = pygame.mixer.Sound("assets/smb_coin.wav")
+collision_sound.set_volume(0.5)
+food_sound.set_volume(0.5)
 
 while True:
     screen.fill(GREEN)
@@ -171,8 +174,8 @@ while True:
                 game.snake.direction = Vector2(1, 0)
             elif event.key == pygame.K_LEFT and game.snake.direction != Vector2(1, 0):
                 game.snake.direction = Vector2(-1, 0)
-
+    game.food.draw()
     if game.snake.snake_visible:
         game.draw()
     pygame.display.update()
-    clock.tick(60)
+    clock.tick(30)
