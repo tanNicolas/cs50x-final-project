@@ -88,6 +88,7 @@ class Game:
     def check_food_eaten(self):
         snake_head = self.snake.body[0]
         if snake_head == self.food.position:
+            food_sound.play()
             self.snake.is_growing = True
             self.food.position = self.food.generate_valid_position(self.snake.body)
             self.score += 1
@@ -104,6 +105,8 @@ class Game:
             self.snake.body = game.snake_body_back_up
             pygame.time.set_timer(SNAKE_UPDATE, 0)
             self.game_active = False
+            collision_sound.play()
+
             pygame.time.set_timer(SNAKE_DEAD, 360, 6)
 
     def check_body_collision(self):
@@ -112,6 +115,7 @@ class Game:
             self.snake.body = game.snake_body_back_up
             pygame.time.set_timer(SNAKE_UPDATE, 0)
             self.game_active = False
+            collision_sound.play()
             pygame.time.set_timer(SNAKE_DEAD, 360, 6)
 
 
@@ -132,6 +136,9 @@ SNAKE_UPDATE = pygame.USEREVENT
 SNAKE_DEAD = pygame.USEREVENT + 1
 pygame.time.set_timer(SNAKE_UPDATE, 50)
 game = Game()
+pygame.mixer.init()
+collision_sound = pygame.mixer.Sound("assets/gameover.wav")
+food_sound = pygame.mixer.Sound("assets/smb_coin.wav")
 
 while True:
     screen.fill(GREEN)
