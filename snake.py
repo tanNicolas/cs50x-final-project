@@ -43,6 +43,7 @@ class Snake:
         self.direction = Vector2(1, 0)
         self.is_growing = False
         self.snake_visible = False
+        self.locked_lastest_direction = self.direction
 
     def draw(self):
         for cell in self.body:
@@ -80,6 +81,7 @@ class Game:
         self.food.draw()
 
     def update(self):
+        self.snake.locked_lastest_direction = self.snake.direction
         self.snake_body_back_up = list(self.snake.body)
         self.snake.go_forwards()
         self.check_food_eaten()
@@ -107,7 +109,6 @@ class Game:
             pygame.time.set_timer(SNAKE_UPDATE, 0)
             self.game_active = False
             collision_sound.play()
-
             pygame.time.set_timer(SNAKE_DEAD, 350, 6)
 
     def check_body_collision(self):
@@ -135,7 +136,7 @@ clock = pygame.time.Clock()
 food_surface = pygame.image.load("assets/food.png")
 SNAKE_UPDATE = pygame.USEREVENT
 SNAKE_DEAD = pygame.USEREVENT + 1
-pygame.time.set_timer(SNAKE_UPDATE, 50)
+pygame.time.set_timer(SNAKE_UPDATE, 55)
 game = Game()
 pygame.mixer.init()
 collision_sound = pygame.mixer.Sound("assets/gameover.wav")
@@ -152,6 +153,7 @@ while True:
         CELL_SIZE * NUMBER_OF_CELLS,
     )
     pygame.draw.rect(screen, (0, 0, 0), play_area, 5)
+
     if game.game_active:
         game.draw()
 
@@ -162,20 +164,34 @@ while True:
             pygame.quit()
             sys.exit(0)
         if event.type == SNAKE_DEAD:
+            # Blinking snake when dead
             game.snake.snake_visible = not game.snake.snake_visible
 
         if event.type == pygame.KEYDOWN:
             snake_head = game.snake.body[0]
-            if event.key == pygame.K_UP and game.snake.direction != Vector2(0, 1):
+            if (
+                event.key == pygame.K_UP
+                and game.snake.locked_lastest_direction != Vector2(0, 1)
+            ):
                 game.snake.direction = Vector2(0, -1)
-            elif event.key == pygame.K_DOWN and game.snake.direction != Vector2(0, -1):
+            elif (
+                event.key == pygame.K_DOWN
+                and game.snake.locked_lastest_direction != Vector2(0, -1)
+            ):
                 game.snake.direction = Vector2(0, 1)
-            elif event.key == pygame.K_RIGHT and game.snake.direction != Vector2(-1, 0):
+            elif (
+                event.key == pygame.K_RIGHT
+                and game.snake.locked_lastest_direction != Vector2(-1, 0)
+            ):
                 game.snake.direction = Vector2(1, 0)
-            elif event.key == pygame.K_LEFT and game.snake.direction != Vector2(1, 0):
+            elif (
+                event.key == pygame.K_LEFT
+                and game.snake.locked_lastest_direction != Vector2(1, 0)
+            ):
                 game.snake.direction = Vector2(-1, 0)
+
     game.food.draw()
     if game.snake.snake_visible:
         game.draw()
     pygame.display.update()
-    clock.tick(30)
+    clock.tick(60)
