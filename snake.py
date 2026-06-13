@@ -54,7 +54,7 @@ class Snake:
             pygame.draw.rect(screen, DARK_GREEN, cell_rect, 0, 8)
         self.snake_visible = True
 
-    def update(self):
+    def go_forwards(self):
         self.body.insert(0, self.body[0] + self.direction)
         if self.is_growing:
             self.is_growing = False
@@ -62,9 +62,8 @@ class Snake:
             self.body = self.body[:-1]
 
     def blink(self):
-        if self.snake_visible:
+        if not self.snake_visible:
             self.draw()
-        self.snake_visible = not self.snake_visible
 
 
 class Game:
@@ -81,7 +80,7 @@ class Game:
 
     def update(self):
         self.snake_body_back_up = list(self.snake.body)
-        self.snake.update()
+        self.snake.go_forwards()
         self.check_food_eaten()
         self.check_edge_collision()
         self.check_body_collision()
@@ -145,10 +144,7 @@ while True:
     pygame.draw.rect(screen, (0, 0, 0), play_area, 5)
     if game.game_active:
         game.draw()
-    else:
-        game.food.draw()
-        if game.snake.snake_visible:
-            game.snake.draw()
+
     for event in pygame.event.get():
         if event.type == SNAKE_UPDATE:
             game.update()
@@ -157,6 +153,7 @@ while True:
             sys.exit(0)
         if event.type == SNAKE_DEAD:
             game.snake.snake_visible = not game.snake.snake_visible
+
         if event.type == pygame.KEYDOWN:
             snake_head = game.snake.body[0]
             if event.key == pygame.K_UP and game.snake.direction != Vector2(0, 1):
@@ -168,5 +165,7 @@ while True:
             elif event.key == pygame.K_LEFT and game.snake.direction != Vector2(1, 0):
                 game.snake.direction = Vector2(-1, 0)
 
+    if game.snake.snake_visible:
+        game.draw()
     pygame.display.update()
-    clock.tick(30)
+    clock.tick(60)
