@@ -4,10 +4,10 @@ from pygame.math import Vector2
 pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
 
-GREEN = (173, 204, 96)
+GREEN = (148, 193, 12)
 DARK_GREEN = (43, 51, 24)
 
-CELL_SIZE = 30
+CELL_SIZE = 28
 NUMBER_OF_CELLS = 25
 MARGIN_OFFSET = 50
 
@@ -109,7 +109,7 @@ class Game:
             pygame.time.set_timer(SNAKE_UPDATE, 0)
             self.game_active = False
             collision_sound.play()
-            pygame.time.set_timer(SNAKE_DEAD, 350, 6)
+            pygame.time.set_timer(SNAKE_DEAD, 330, 6)
 
     def check_body_collision(self):
         snake_head = self.snake.body[0]
@@ -118,7 +118,7 @@ class Game:
             pygame.time.set_timer(SNAKE_UPDATE, 0)
             self.game_active = False
             collision_sound.play()
-            pygame.time.set_timer(SNAKE_DEAD, 350, 6)
+            pygame.time.set_timer(SNAKE_DEAD, 330, 6)
 
 
 screen = pygame.display.set_mode(
@@ -127,7 +127,7 @@ screen = pygame.display.set_mode(
         2 * MARGIN_OFFSET + CELL_SIZE * NUMBER_OF_CELLS,
     )
 )
-screen = pygame.display.set_mode((850, 850))
+screen = pygame.display.set_mode((800, 800))
 
 pygame.display.set_caption("Classic Snake")
 
@@ -139,13 +139,16 @@ SNAKE_DEAD = pygame.USEREVENT + 1
 pygame.time.set_timer(SNAKE_UPDATE, 55)
 game = Game()
 pygame.mixer.init()
-collision_sound = pygame.mixer.Sound("assets/gameover.wav")
-food_sound = pygame.mixer.Sound("assets/smb_coin.wav")
+collision_sound = pygame.mixer.Sound("assets/dead.wav")
+food_sound = pygame.mixer.Sound("assets/food.wav")
 collision_sound.set_volume(0.5)
 food_sound.set_volume(0.5)
+font = pygame.font.Font("assets/font.ttf")
 
 while True:
     screen.fill(GREEN)
+    score_text = font.render(f"SCORE {game.score}", True, (0, 0, 0))
+    screen.blit(score_text, (20, 20))
     play_area = pygame.Rect(
         MARGIN_OFFSET,
         MARGIN_OFFSET,
@@ -156,13 +159,17 @@ while True:
 
     if game.game_active:
         game.draw()
+    else:
+        game.food.draw()
+        if game.snake.snake_visible:
+            game.draw()
 
     for event in pygame.event.get():
-        if event.type == SNAKE_UPDATE:
-            game.update()
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit(0)
+        if event.type == SNAKE_UPDATE:
+            game.update()
         if event.type == SNAKE_DEAD:
             # Blinking snake when dead
             game.snake.snake_visible = not game.snake.snake_visible
@@ -190,8 +197,5 @@ while True:
             ):
                 game.snake.direction = Vector2(-1, 0)
 
-    game.food.draw()
-    if game.snake.snake_visible:
-        game.draw()
     pygame.display.update()
-    clock.tick(60)
+    clock.tick(30)
