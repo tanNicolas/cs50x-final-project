@@ -1,0 +1,101 @@
+import sys
+import pygame
+
+
+class GameState:
+    """Abstract base class that all real scene states must inherit from."""
+
+    def __init__(self):
+        self.done = False  # True to leave the current state
+        self.next_state = None  # The string id of the next state if transitioning
+        self.persist = {}  # to carry shared data between states
+
+    def startup(self, persistent_data):
+        """Called immediately when switching into this state."""
+        self.persist = persistent_data
+
+    def cleanup(self):
+        """To pass data forward."""
+        self.done: bool = False
+        return self.persist
+
+    def handle_events(self, events):
+        """Handle events unique to the scene state."""
+        pass
+
+    def update(self, dt):
+        """Execute state logic and physics updates here."""
+        pass
+
+    def draw(self, surface):
+        """Render visuals onto the screen."""
+        pass
+
+
+class GameManager:
+    """Manages the main loop and coordinate state changes."""
+
+    def __init__(self, width: int, height: int, title: str):
+        pygame.init()
+        self.screen = pygame.display.set_mode((width, height))
+        pygame.display.set_caption(title)
+        self.clock = pygame.time.Clock()
+        self.running = True
+
+        # State mapping dictionary
+        self.state_dict: dict[str, GameState] = {}
+        self.state_name: str | None = None
+        self.state: GameState | None = None
+
+    def setup_states(self, state_dict, start_state):
+        """Loads all potential game scenes into the manager."""
+        self.state_dict = state_dict
+        self.state_name = start_state
+        assert self.state_name # This is just to shut pylance
+        self.state = self.state_dict[self.state_name]
+        self.state.startup({})
+
+    def flip_state(self):
+        """Switches from one running state to the next registered state."""
+        assert self.state # This is just to shut pylance
+        previous_data = self.state.cleanup()
+        self.state_name = self.state.next_state
+        assert self.state_name # This is just to shut pylance
+        self.state = self.state_dict[self.state_name]
+        self.state.startup(previous_data)
+
+    def run(self):
+        """The main game loop."""
+        while self.running:
+            # This is for frame independence
+            dt = self.clock.tick(60) / 1000.0
+
+            # Check events
+            events = pygame.event.get()
+            for event in events:
+                if event.type == pygame.QUIT:
+                    self.running = False
+
+            assert self.state  # This is just to shut pylance
+
+            # Check state transitions
+            if self.state.done:
+                self.flip_state()
+
+            # Process state execution hooks
+            self.state.handle_events(events)
+            self.state.update(dt)
+            self.state.draw(self.screen)
+
+            pygame.display.flip()
+
+        pygame.quit()
+        sys.exit()
+
+
+# if __name__ == "__main__":
+#     game = GameManager(800, 800, "CS50x Final Project")
+
+#     states = {}
+#     game.setup_states(states, "MENU")
+#     game.run()
