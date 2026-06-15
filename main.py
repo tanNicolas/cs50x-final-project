@@ -32,6 +32,20 @@ class GameState:
         pass
 
 
+class Menu(GameState):
+    """Main title screen of the project"""
+
+    def __init__(self):
+        super().__init__()
+
+    def draw(self, surface: pygame.surface.Surface):
+        surface.fill((255, 255, 255))
+        font = pygame.font.Font("assets/prstartk.ttf", 38)
+        text = font.render("CS50x Final Project", True, (0, 0, 0))
+        rect = text.get_rect(midtop=(surface.get_rect().centerx, 80))
+        surface.blit(text, rect)
+
+
 class GameManager:
     """Manages the main loop and coordinate state changes."""
 
@@ -51,16 +65,16 @@ class GameManager:
         """Loads all potential game scenes into the manager."""
         self.state_dict = state_dict
         self.state_name = start_state
-        assert self.state_name # This is just to shut pylance
+        assert self.state_name  # This is just to shut pylance
         self.state = self.state_dict[self.state_name]
         self.state.startup({})
 
     def flip_state(self):
         """Switches from one running state to the next registered state."""
-        assert self.state # This is just to shut pylance
+        assert self.state  # This is just to shut pylance
         previous_data = self.state.cleanup()
         self.state_name = self.state.next_state
-        assert self.state_name # This is just to shut pylance
+        assert self.state_name  # This is just to shut pylance
         self.state = self.state_dict[self.state_name]
         self.state.startup(previous_data)
 
@@ -93,9 +107,9 @@ class GameManager:
         sys.exit()
 
 
-# if __name__ == "__main__":
-#     game = GameManager(800, 800, "CS50x Final Project")
+if __name__ == "__main__":
+    game = GameManager(800, 800, "CS50x Final Project")
 
-#     states = {}
-#     game.setup_states(states, "MENU")
-#     game.run()
+    states = {"MENU": Menu()}
+    game.setup_states(states, "MENU")
+    game.run()
