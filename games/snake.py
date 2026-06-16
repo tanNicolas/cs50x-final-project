@@ -57,7 +57,7 @@ class Snake:
             )
             pygame.draw.rect(surface, DARK_GREEN, cell_rect, 0, 8)
 
-    def go_forwards(self):
+    def update(self):
         self.locked_direction = self.direction
         self.body.insert(0, self.body[0] + self.direction)
         if self.is_growing:
@@ -75,7 +75,7 @@ class SnakeGame(GameState):
 
         # Movement Timer (seconds)
         self.move_timer = 0
-        self.move_delay = 0.1
+        self.move_delay = 0.05
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
@@ -106,12 +106,18 @@ class SnakeGame(GameState):
         if self.move_timer >= self.move_delay:
             self.move_timer -= self.move_delay
 
-            self.snake.go_forwards()
+            self.snake.update()
             self.check_food_eaten()
             self.check_collisions()
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)  # Clear screen with background color
+
+        # Score
+        font = pygame.font.Font("assets/8bit_wonder.ttf")
+        score_text = font.render(f"SCORE {self.score}", True, DARK_GREEN)
+        surface.blit(score_text, (20, 20))
+
 
         # Draw game board boundary
         play_area = pygame.Rect(
