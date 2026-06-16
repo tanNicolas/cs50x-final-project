@@ -39,11 +39,18 @@ class Menu(GameState):
         super().__init__()
 
     def draw(self, surface: pygame.surface.Surface):
-        surface.fill((255, 255, 255))
-        font = pygame.font.Font("assets/prstartk.ttf", 38)
-        text = font.render("CS50x Final Project", True, (0, 0, 0))
+        surface.fill((0, 0, 0))
+        font = pygame.font.Font("assets/8bit_wonder.ttf", 38)
+        text = font.render("CS50x Final Project", True, (255, 255, 255))
         rect = text.get_rect(midtop=(surface.get_rect().centerx, 80))
         surface.blit(text, rect)
+
+    def handle_events(self, events: list[pygame.event.Event]):
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:
+                    self.next_state = "SNAKE"
+                    self.done = True
 
 
 class GameManager:
@@ -82,7 +89,7 @@ class GameManager:
         """The main game loop."""
         while self.running:
             # This is for frame independence
-            dt = self.clock.tick(60) / 1000.0
+            dt = self.clock.tick(30) / 1000.0
 
             # Check events
             events = pygame.event.get()
@@ -110,6 +117,8 @@ class GameManager:
 if __name__ == "__main__":
     game = GameManager(800, 800, "CS50x Final Project")
 
-    states = {"MENU": Menu()}
+    from games.snake import SnakeGame
+
+    states = {"MENU": Menu(), "SNAKE": SnakeGame()}
     game.setup_states(states, "MENU")
     game.run()
