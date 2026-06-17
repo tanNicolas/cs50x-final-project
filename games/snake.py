@@ -7,10 +7,39 @@ from main import GameState
 
 GREEN = (148, 193, 12)
 DARK_GREEN = (43, 51, 24)
+BLACK = (0, 0, 0)
 
 CELL_SIZE = 28
 NUMBER_OF_CELLS = 25
 MARGIN_OFFSET = 50
+
+
+class SnakeMenu(GameState):
+    def __init__(self):
+        super().__init__()
+        # self.font = pygame.font.Font("assets/arcade.ttf")
+        self.font_large = pygame.font.Font("assets/arcade.ttf", 64)
+        bg = pygame.image.load("wallpaper.png").convert()
+        self.bg = pygame.transform.scale(bg, (200, 200))
+        self.title_text = self.font_large.render("CLASSIC SNAKE", True, BLACK)
+
+    def draw(self, surface: pygame.surface.Surface):
+        surface.fill(GREEN)
+        cx = surface.get_rect().centerx
+        bg_rect = self.bg.get_rect(center=(cx, 120))
+        surface.blit(self.bg, bg_rect)
+        # surface.blit(bg, (10, 10))
+        surface.blit(self.title_text, self.title_text.get_rect(center=(cx, 280)))
+
+    def handle_events(self, events: list[pygame.event.Event]):
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:  # 'R' to play again
+                    self.next_state = "SNAKE"
+                    self.done = True
+                elif event.key == pygame.K_m:  # 'M' to exit to menu
+                    self.next_state = "MENU"
+                    self.done = True
 
 
 class Food:
@@ -144,7 +173,7 @@ class SnakeGame(GameState):
         surface.fill(GREEN)
 
         font = pygame.font.Font("assets/arcade.ttf", 40)
-        score_text = font.render(f"SCORE {self.score}", True, DARK_GREEN)
+        score_text = font.render(f"SCORE {self.score}", True, BLACK)
         surface.blit(score_text, (16, 16))
 
         play_area = pygame.Rect(
@@ -205,7 +234,6 @@ class SnakeRetry(GameState):
 
         font_large = pygame.font.Font("assets/arcade.ttf", 64)
         font_small = pygame.font.Font("assets/arcade.ttf", 54)
-
 
         title_text = font_large.render("GAME OVER", True, DARK_GREEN)
         score_text = font_small.render(f"Final Score: {self.score}", True, (0, 0, 0))
