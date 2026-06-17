@@ -18,8 +18,8 @@ class SnakeMenu(GameState):
     def __init__(self):
         super().__init__()
         # self.font = pygame.font.Font("assets/arcade.ttf")
-        self.font_large = pygame.font.Font("assets/arcade.ttf", 64)
-        bg = pygame.image.load("wallpaper.png").convert()
+        self.font_large = pygame.font.Font("assets/fonts/arcade.ttf", 64)
+        bg = pygame.image.load("assets/images/wallpaper.png").convert()
         self.bg = pygame.transform.scale(bg, (200, 200))
         self.title_text = self.font_large.render("CLASSIC SNAKE", True, BLACK)
 
@@ -44,7 +44,7 @@ class SnakeMenu(GameState):
 
 class Food:
     def __init__(self, snake_body):
-        self.food_surface = pygame.image.load("assets/food.png")
+        self.food_surface = pygame.image.load("assets/images/food.png")
         self.position = self.generate_valid_position(snake_body)
 
     def draw(self, screen: pygame.surface.Surface):
@@ -172,7 +172,7 @@ class SnakeGame(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
 
-        font = pygame.font.Font("assets/arcade.ttf", 40)
+        font = pygame.font.Font("assets/fonts/arcade.ttf", 40)
         score_text = font.render(f"SCORE {self.score}", True, BLACK)
         surface.blit(score_text, (16, 16))
 
@@ -232,8 +232,8 @@ class SnakeRetry(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
 
-        font_large = pygame.font.Font("assets/arcade.ttf", 64)
-        font_small = pygame.font.Font("assets/arcade.ttf", 54)
+        font_large = pygame.font.Font("assets/fonts/arcade.ttf", 64)
+        font_small = pygame.font.Font("assets/fonts/arcade.ttf", 54)
 
         title_text = font_large.render("GAME OVER", True, DARK_GREEN)
         score_text = font_small.render(f"Final Score: {self.score}", True, (0, 0, 0))

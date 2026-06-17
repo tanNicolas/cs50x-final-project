@@ -1,5 +1,8 @@
 import sys
+
 import pygame
+
+from games.snake import SnakeGame, SnakeMenu, SnakeRetry
 
 
 class GameState:
@@ -40,7 +43,7 @@ class Menu(GameState):
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill((0, 0, 0))
-        font = pygame.font.Font("assets/arcade.ttf", 70)
+        font = pygame.font.Font("assets/fonts/arcade.ttf", 70)
         text = font.render("CS50x Final Project", True, (255, 255, 255))
         rect = text.get_rect(midtop=(surface.get_rect().centerx, 80))
         surface.blit(text, rect)
@@ -49,7 +52,7 @@ class Menu(GameState):
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_r:
-                    self.next_state = "SNAKE"
+                    self.next_state = "SNAKE_MENU"
                     self.done = True
 
 
@@ -58,6 +61,8 @@ class GameManager:
 
     def __init__(self, width: int, height: int, title: str):
         pygame.init()
+        icon = pygame.image.load("assets/images/gamepad_retro_icon.png")
+        pygame.display.set_icon(icon)
         self.screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption(title)
         self.clock = pygame.time.Clock()
@@ -117,10 +122,9 @@ class GameManager:
 if __name__ == "__main__":
     game = GameManager(800, 800, "CS50x Final Project")
 
-    from games.snake import SnakeGame, SnakeRetry
-
     states = {
         "MENU": Menu(),
+        "SNAKE_MENU": SnakeMenu(),
         "SNAKE": SnakeGame(),
         "SNAKE_RETRY": SnakeRetry(),
     }
