@@ -1,6 +1,8 @@
-import pygame
 import random
+
+import pygame
 from pygame import Vector2
+
 from main import GameState
 
 GREEN = (148, 193, 12)
@@ -39,12 +41,10 @@ class Food:
 
 class Snake:
     def __init__(self):
-        self.reset()
-
-    def reset(self):
         self.body = [Vector2(7, 9), Vector2(6, 9), Vector2(5, 9)]
         self.direction = Vector2(1, 0)
         self.locked_direction = Vector2(1, 0)
+        self.snake_visible = True
         self.is_growing = False
 
     def draw(self, surface: pygame.surface.Surface):
@@ -73,53 +73,67 @@ class SnakeGame(GameState):
         self.food = Food(self.snake.body)
         self.score = 0
 
-        # Movement Timer (seconds)
-        self.move_timer = 0
+        # Snake tick movements
+        self.game_active = True
+        self.move_timer = 0.0
         self.move_delay = 0.05
+
+        # Death blinking animation
+        self.blinking = False
+        self.blink_timer = 0.0
+        self.blink_delay = 0.25
+        self.death_animation_timer = 0.0
+        self.death_duration = 1.5
+
+        # This backup is to redraw the snake when hitting an edge or itself
+        # the head was going further than the play area
+        self.snake_body_back_up = list(self.snake.body)
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                # Prevent reversing into yourself using locked_direction
-                if event.key == pygame.K_UP and self.snake.locked_direction != Vector2(
-                    0, 1
-                ):
-                    self.snake.direction = Vector2(0, -1)
-                elif (
-                    event.key == pygame.K_DOWN
-                    and self.snake.locked_direction != Vector2(0, -1)
-                ):
-                    self.snake.direction = Vector2(0, 1)
-                elif (
-                    event.key == pygame.K_RIGHT
-                    and self.snake.locked_direction != Vector2(-1, 0)
-                ):
-                    self.snake.direction = Vector2(1, 0)
-                elif (
-                    event.key == pygame.K_LEFT
-                    and self.snake.locked_direction != Vector2(1, 0)
-                ):
-                    self.snake.direction = Vector2(-1, 0)
+            if event.type != pygame.KEYDOWN:
+                continue
+            # Allow only perpendicular paths without this one could flip 180
+            if event.key == pygame.K_UP and self.snake.locked_direction.y != 1:
+                self.snake.direction = Vector2(0, -1)
+            elif event.key == pygame.K_DOWN and self.snake.locked_direction.y != -1:
+                self.snake.direction = Vector2(0, 1)
+            elif event.key == pygame.K_RIGHT and self.snake.locked_direction.x != -1:
+                self.snake.direction = Vector2(1, 0)
+            elif event.key == pygame.K_LEFT and self.snake.locked_direction.x != 1:
+                self.snake.direction = Vector2(-1, 0)
 
     def update(self, dt):
-        self.move_timer += dt
-        if self.move_timer >= self.move_delay:
-            self.move_timer -= self.move_delay
+        if self.game_active:
+            self.snake_body_back_up = list(self.snake.body)
+            self.move_timer += dt
+            if self.move_timer >= self.move_delay:
+                self.move_timer -= self.move_delay
+                self.snake.update()
+                self.check_food_eaten()
+                self.check_collisions()
 
-            self.snake.update()
-            self.check_food_eaten()
-            self.check_collisions()
+        # Block for death animation
+        if self.blinking:
+            self.blink_timer += dt
+            if self.blink_timer >= self.blink_delay:
+                self.blink_timer -= self.blink_delay
+                self.snake.snake_visible = not self.snake.snake_visible
+
+            self.death_animation_timer += dt
+            if self.death_animation_timer >= self.death_duration:
+                self.blinking = False
+                self.persist = {"score": self.score}
+                self.next_state = "SNAKE_RETRY"
+                self.done = True
 
     def draw(self, surface: pygame.surface.Surface):
-        surface.fill(GREEN)  # Clear screen with background color
+        surface.fill(GREEN)
 
-        # Score
-        font = pygame.font.Font("assets/8bit_wonder.ttf")
+        font = pygame.font.Font("assets/8bit_wonder.ttf", 24)
         score_text = font.render(f"SCORE {self.score}", True, DARK_GREEN)
         surface.blit(score_text, (20, 20))
 
-
-        # Draw game board boundary
         play_area = pygame.Rect(
             MARGIN_OFFSET,
             MARGIN_OFFSET,
@@ -128,7 +142,9 @@ class SnakeGame(GameState):
         )
         pygame.draw.rect(surface, DARK_GREEN, play_area, 5)
 
-        self.snake.draw(surface)
+        # This is needed to blink when dead
+        if self.snake.snake_visible:
+            self.snake.draw(surface)
         self.food.draw(surface)
 
     def check_food_eaten(self):
@@ -140,16 +156,10 @@ class SnakeGame(GameState):
     def check_collisions(self):
         head = self.snake.body[0]
 
-        # Wall collision
-        if not (0 <= head.x < NUMBER_OF_CELLS and 0 <= head.y < NUMBER_OF_CELLS):
-            self.reset_game()
+        edge_hit = not (0 <= head.x < NUMBER_OF_CELLS and 0 <= head.y < NUMBER_OF_CELLS)
+        self_hit = head in self.snake.body[1:]
 
-        # Self collision
-        if head in self.snake.body[1:]:
-            self.reset_game()
-
-    def reset_game(self):
-        self.snake.reset()
-        self.food.position = self.food.generate_valid_position(self.snake.body)
-        self.score = 0
-        self.move_timer = 0.0
+        if edge_hit or self_hit:
+            self.snake.body = self.snake_body_back_up
+            self.game_active = False
+            self.blinking = True
