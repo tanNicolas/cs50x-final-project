@@ -1,13 +1,13 @@
 import random
 
-import pygame
+import pygame, sys
 from pygame import Vector2
 
 from main import GameState
 
 GREEN = (148, 193, 12)
 DARK_GREEN = (43, 51, 24)
-BLACK = (0, 0, 0)
+WHITE, BLACK, RED = (255, 255, 255), (0, 0, 0), (255, 0, 0)
 
 CELL_SIZE = 28
 NUMBER_OF_CELLS = 25
@@ -17,27 +17,48 @@ MARGIN_OFFSET = 50
 class SnakeMenu(GameState):
     def __init__(self):
         super().__init__()
-        # self.font = pygame.font.Font("assets/arcade.ttf")
         self.font_large = pygame.font.Font("assets/fonts/arcade.ttf", 64)
+        self.font_small = pygame.font.Font("assets/fonts/arcade.ttf", 40)
         bg = pygame.image.load("assets/images/wallpaper.png").convert()
         self.bg = pygame.transform.scale(bg, (200, 200))
-        self.title_text = self.font_large.render("CLASSIC SNAKE", True, BLACK)
+        self.title_text = self.font_large.render("SNAKE CLASSIC", True, BLACK)
+        self.options = ["Easy", "Normal", "Hard", "Go Back"]
+        self.selected_index = 0
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
         cx = surface.get_rect().centerx
-        bg_rect = self.bg.get_rect(center=(cx, 120))
+        bg_rect = self.bg.get_rect(center=(cx, 140))
         surface.blit(self.bg, bg_rect)
         # surface.blit(bg, (10, 10))
-        surface.blit(self.title_text, self.title_text.get_rect(center=(cx, 280)))
+        surface.blit(self.title_text, self.title_text.get_rect(center=(cx, 320)))
+        for i, option in enumerate(self.options):
+            color = RED if i == self.selected_index else BLACK
+            text_surf = self.font_small.render(option, True, color)
+            surface.blit(text_surf, text_surf.get_rect(center=(cx, 400 + i * 60)))
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_r:  # 'R' to play again
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key == pygame.K_UP:
+                self.selected_index = (self.selected_index - 1) % len(self.options)
+            elif event.key == pygame.K_DOWN:
+                self.selected_index = (self.selected_index + 1) % len(self.options)
+            elif event.key == pygame.K_RETURN:
+                if self.selected_index == 0:
                     self.next_state = "SNAKE"
+                    self.persist = {"move_delay": 0.15}
                     self.done = True
-                elif event.key == pygame.K_m:  # 'M' to exit to menu
+                if self.selected_index == 1:
+                    self.next_state = "SNAKE"
+                    self.persist = {"move_delay": 0.07}
+                    self.done = True
+                if self.selected_index == 2:
+                    self.next_state = "SNAKE"
+                    self.persist = {"move_delay": 0.03}
+                    self.done = True
+                elif self.selected_index == 3:
                     self.next_state = "MENU"
                     self.done = True
 
@@ -105,7 +126,7 @@ class SnakeGame(GameState):
         # Snake tick movements
         self.game_active = True
         self.move_timer = 0.0
-        self.move_delay = 0.05
+        self.move_delay = 0.0  # This controls the ticks, it's overwriten in the startup method, it's the difficulty
 
         # Death blinking animation
         self.blinking = False
@@ -126,6 +147,8 @@ class SnakeGame(GameState):
         self.score = 0
         self.game_active = True
         self.move_timer = 0.0
+        self.move_delay = self.persist.get("move_delay")
+        print(self.persist)
         self.blinking = False
         self.blink_timer = 0.0
         self.death_animation_timer = 0.0
@@ -135,7 +158,7 @@ class SnakeGame(GameState):
         for event in events:
             if event.type != pygame.KEYDOWN:
                 continue
-            # Allow only perpendicular paths without this one could flip 180
+            # Allow only perpendicular movements, without this the snake could make 180 turns
             if event.key == pygame.K_UP and self.snake.locked_direction.y != 1:
                 self.snake.direction = Vector2(0, -1)
             elif event.key == pygame.K_DOWN and self.snake.locked_direction.y != -1:
@@ -165,7 +188,7 @@ class SnakeGame(GameState):
             self.death_animation_timer += dt
             if self.death_animation_timer >= self.death_duration:
                 self.blinking = False
-                self.persist = {"score": self.score}
+                self.persist = self.persist | {"score": self.score}
                 self.next_state = "SNAKE_RETRY"
                 self.done = True
 
@@ -218,13 +241,17 @@ class SnakeRetry(GameState):
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_r:  # 'R' to play again
-                    self.next_state = "SNAKE"
-                    self.done = True
-                elif event.key == pygame.K_m:  # 'M' to exit to menu
-                    self.next_state = "MENU"
-                    self.done = True
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key == pygame.K_r:  # 'R' to play again
+                self.next_state = "SNAKE"
+                self.done = True
+            elif event.key == pygame.K_m:  # 'M' to exit to menu
+                self.next_state = "MENU"
+                self.done = True
+            elif event.key == pygame.K_c:  # 'C' to change speed
+                self.next_state = "SNAKE_MENU"
+                self.done = True
 
     def update(self, dt):
         pass
@@ -236,12 +263,18 @@ class SnakeRetry(GameState):
         font_small = pygame.font.Font("assets/fonts/arcade.ttf", 54)
 
         title_text = font_large.render("GAME OVER", True, DARK_GREEN)
-        score_text = font_small.render(f"Final Score: {self.score}", True, (0, 0, 0))
-        retry_text = font_small.render("Press [R] to Retry", True, (0, 0, 0))
-        menu_text = font_small.render("Press [M] for Main Menu", True, (0, 0, 0))
+        score_text = font_small.render(f"Final Score: {self.score}", True, BLACK)
+        retry_text = font_small.render("Press [R] to Retry", True, BLACK)
+        change_difficulty_text = font_small.render(
+            "[C] to Change Difficulty", True, BLACK
+        )
+        menu_text = font_small.render("[M] for Main Menu", True, BLACK)
 
         cx = surface.get_rect().centerx
         surface.blit(title_text, title_text.get_rect(center=(cx, 250)))
         surface.blit(score_text, score_text.get_rect(center=(cx, 320)))
         surface.blit(retry_text, retry_text.get_rect(center=(cx, 400)))
-        surface.blit(menu_text, menu_text.get_rect(center=(cx, 440)))
+        surface.blit(
+            change_difficulty_text, change_difficulty_text.get_rect(center=(cx, 440))
+        )
+        surface.blit(menu_text, menu_text.get_rect(center=(cx, 480)))

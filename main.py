@@ -2,8 +2,6 @@ import sys
 
 import pygame
 
-from games.snake import SnakeGame, SnakeMenu, SnakeRetry
-
 
 class GameState:
     """Abstract base class for all real scene states to inherit from."""
@@ -50,10 +48,11 @@ class Menu(GameState):
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_r:
-                    self.next_state = "SNAKE_MENU"
-                    self.done = True
+            if event.type != pygame.KEYDOWN:
+                continue
+            if event.key == pygame.K_r:
+                self.next_state = "SNAKE_MENU"
+                self.done = True
 
 
 class GameManager:
@@ -120,6 +119,8 @@ class GameManager:
 
 
 if __name__ == "__main__":
+    from games.snake import SnakeGame, SnakeMenu, SnakeRetry
+
     game = GameManager(800, 800, "CS50x Final Project")
 
     states = {
