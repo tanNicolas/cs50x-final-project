@@ -89,6 +89,19 @@ class SnakeGame(GameState):
         # the head was going further than the play area
         self.snake_body_back_up = list(self.snake.body)
 
+    def startup(self, persistent_data):
+        super().startup(persistent_data)
+        # Reset game state for a new round
+        self.snake = Snake()
+        self.food = Food(self.snake.body)
+        self.score = 0
+        self.game_active = True
+        self.move_timer = 0.0
+        self.blinking = False
+        self.blink_timer = 0.0
+        self.death_animation_timer = 0.0
+        self.snake_body_back_up = list(self.snake.body)
+
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
             if event.type != pygame.KEYDOWN:
@@ -130,7 +143,7 @@ class SnakeGame(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
 
-        font = pygame.font.Font("assets/8bit_wonder.ttf", 24)
+        font = pygame.font.Font("assets/pixelify.ttf", 24)
         score_text = font.render(f"SCORE {self.score}", True, DARK_GREEN)
         surface.blit(score_text, (20, 20))
 
@@ -163,3 +176,44 @@ class SnakeGame(GameState):
             self.snake.body = self.snake_body_back_up
             self.game_active = False
             self.blinking = True
+
+
+class SnakeRetry(GameState):
+    def __init__(self):
+        super().__init__()
+        self.score = 0
+
+    def startup(self, persistent_data):
+        super().startup(persistent_data)
+        self.score = self.persist.get("score", 0)
+
+    def handle_events(self, events: list[pygame.event.Event]):
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:  # 'R' to play again
+                    self.next_state = "SNAKE"
+                    self.done = True
+                elif event.key == pygame.K_m:  # 'M' to exit to menu
+                    self.next_state = "MENU"
+                    self.done = True
+
+    def update(self, dt):
+        pass
+
+    def draw(self, surface: pygame.surface.Surface):
+        surface.fill(GREEN)
+
+        font_large = pygame.font.Font("assets/pixelify.ttf", 40)
+        font_small = pygame.font.Font("assets/pixelify.ttf", 26)
+
+
+        title_text = font_large.render("GAME OVER", True, DARK_GREEN)
+        score_text = font_small.render(f"Final Score: {self.score}", True, (0, 0, 0))
+        retry_text = font_small.render("Press 'R' to Retry", True, (0, 0, 0))
+        menu_text = font_small.render("Press 'M' for Main Menu", True, (0, 0, 0))
+
+        cx = surface.get_rect().centerx
+        surface.blit(title_text, title_text.get_rect(center=(cx, 250)))
+        surface.blit(score_text, score_text.get_rect(center=(cx, 320)))
+        surface.blit(retry_text, retry_text.get_rect(center=(cx, 400)))
+        surface.blit(menu_text, menu_text.get_rect(center=(cx, 440)))
