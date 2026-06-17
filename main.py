@@ -40,7 +40,7 @@ class Menu(GameState):
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill((0, 0, 0))
-        font = pygame.font.Font("assets/pixelify.ttf", 70)
+        font = pygame.font.Font("assets/arcade.ttf", 70)
         text = font.render("CS50x Final Project", True, (255, 255, 255))
         rect = text.get_rect(midtop=(surface.get_rect().centerx, 80))
         surface.blit(text, rect)

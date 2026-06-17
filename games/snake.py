@@ -143,9 +143,9 @@ class SnakeGame(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
 
-        font = pygame.font.Font("assets/pixelify.ttf", 24)
+        font = pygame.font.Font("assets/arcade.ttf", 40)
         score_text = font.render(f"SCORE {self.score}", True, DARK_GREEN)
-        surface.blit(score_text, (20, 20))
+        surface.blit(score_text, (16, 16))
 
         play_area = pygame.Rect(
             MARGIN_OFFSET,
@@ -203,14 +203,14 @@ class SnakeRetry(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
 
-        font_large = pygame.font.Font("assets/pixelify.ttf", 40)
-        font_small = pygame.font.Font("assets/pixelify.ttf", 26)
+        font_large = pygame.font.Font("assets/arcade.ttf", 64)
+        font_small = pygame.font.Font("assets/arcade.ttf", 54)
 
 
         title_text = font_large.render("GAME OVER", True, DARK_GREEN)
         score_text = font_small.render(f"Final Score: {self.score}", True, (0, 0, 0))
-        retry_text = font_small.render("Press 'R' to Retry", True, (0, 0, 0))
-        menu_text = font_small.render("Press 'M' for Main Menu", True, (0, 0, 0))
+        retry_text = font_small.render("Press [R] to Retry", True, (0, 0, 0))
+        menu_text = font_small.render("Press [M] for Main Menu", True, (0, 0, 0))
 
         cx = surface.get_rect().centerx
         surface.blit(title_text, title_text.get_rect(center=(cx, 250)))
