@@ -3,15 +3,15 @@ import pygame
 
 
 class GameState:
-    """Abstract base class that all real scene states must inherit from."""
+    """Abstract base class for all real scene states to inherit from."""
 
     def __init__(self):
-        self.done = False  # True to leave the current state
+        self.done = False  # True means leave the current state
         self.next_state = None  # The string id of the next state if transitioning
         self.persist = {}  # to carry shared data between states
 
     def startup(self, persistent_data):
-        """Called immediately when switching into this state."""
+        """Called when switching into this state."""
         self.persist = persistent_data
 
     def cleanup(self):
@@ -24,7 +24,7 @@ class GameState:
         pass
 
     def update(self, dt):
-        """Execute state logic and physics updates here."""
+        """Execute state logic and physics updates."""
         pass
 
     def draw(self, surface):
@@ -40,7 +40,7 @@ class Menu(GameState):
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill((0, 0, 0))
-        font = pygame.font.Font("assets/8bit_wonder.ttf", 38)
+        font = pygame.font.Font("assets/pixelify.ttf", 70)
         text = font.render("CS50x Final Project", True, (255, 255, 255))
         rect = text.get_rect(midtop=(surface.get_rect().centerx, 80))
         surface.blit(text, rect)
@@ -89,7 +89,7 @@ class GameManager:
         """The main game loop."""
         while self.running:
             # This is for frame independence
-            dt = self.clock.tick(30) / 1000.0
+            dt = self.clock.tick(60) / 1000.0  # divided by 1000 to get seconds
 
             # Check events
             events = pygame.event.get()
@@ -117,8 +117,12 @@ class GameManager:
 if __name__ == "__main__":
     game = GameManager(800, 800, "CS50x Final Project")
 
-    from games.snake import SnakeGame
+    from games.snake import SnakeGame, SnakeRetry
 
-    states = {"MENU": Menu(), "SNAKE": SnakeGame()}
+    states = {
+        "MENU": Menu(),
+        "SNAKE": SnakeGame(),
+        "SNAKE_RETRY": SnakeRetry(),
+    }
     game.setup_states(states, "MENU")
     game.run()
