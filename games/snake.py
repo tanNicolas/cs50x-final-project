@@ -19,8 +19,8 @@ class SnakeMenu(GameState):
         super().__init__()
         self.font_large = pygame.font.Font("assets/fonts/arcade.ttf", 64)
         self.font_small = pygame.font.Font("assets/fonts/arcade.ttf", 40)
-        bg = pygame.image.load("assets/images/wallpaper.png").convert()
-        self.bg = pygame.transform.scale(bg, (200, 200))
+        logo = pygame.image.load("assets/images/snake_logo.png").convert()
+        self.logo = pygame.transform.scale(logo, (200, 200))
         self.title_text = self.font_large.render("SNAKE CLASSIC", True, BLACK)
         self.options = ["Easy", "Normal", "Hard", "Go Back"]
         self.selected_index = 0
@@ -28,8 +28,8 @@ class SnakeMenu(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(GREEN)
         cx = surface.get_rect().centerx
-        bg_rect = self.bg.get_rect(center=(cx, 140))
-        surface.blit(self.bg, bg_rect)
+        logo_rect = self.logo.get_rect(center=(cx, 140))
+        surface.blit(self.logo, logo_rect)
         # surface.blit(bg, (10, 10))
         surface.blit(self.title_text, self.title_text.get_rect(center=(cx, 320)))
         for i, option in enumerate(self.options):
