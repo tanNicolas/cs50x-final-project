@@ -54,7 +54,7 @@ class Menu(GameState):
                 self.next_state = "SNAKE_MENU"
                 self.done = True
             if event.key == pygame.K_p:
-                self.next_state = "POMODORO"
+                self.next_state = "POMODORO_INSTRUCTIONS"
                 self.done = True
 
 
@@ -123,7 +123,7 @@ class GameManager:
 
 if __name__ == "__main__":
     from games.snake import SnakeGame, SnakeMenu, SnakeRetry
-    from games.pomodoro import Pomodoro
+    from games.pomodoro import Pomodoro, PomodoroInstructions
 
     game = GameManager(800, 800, "CS50x Final Project")
 
@@ -132,7 +132,9 @@ if __name__ == "__main__":
         "SNAKE_MENU": SnakeMenu(),
         "SNAKE": SnakeGame(),
         "SNAKE_RETRY": SnakeRetry(),
+        "POMODORO_INSTRUCTIONS": PomodoroInstructions(),
         "POMODORO": Pomodoro(),
+
     }
     game.setup_states(states, "MENU")
     game.run()
