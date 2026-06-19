@@ -1,7 +1,5 @@
 import pygame
 from main import GameState
-from pygame import Vector2
-import math
 
 RED = (255, 100, 100)
 BLACK = (0, 0, 0)
@@ -102,19 +100,25 @@ class Pomodoro(GameState):
         surface.blit(mode_text, (50, surface.get_rect().height - 70))
 
     def handle_events(self, events: list[pygame.event.Event]):
+        # Sorry for this if else hell spaghetti
         for event in events:
             if event.type != pygame.KEYDOWN:
                 continue
+            # ESC exit
             if event.key == pygame.K_ESCAPE:
                 self.next_state = "MENU"
                 self.done = True
+            # Arrows
             elif event.key == pygame.K_LEFT:
                 self.selected_index = (self.selected_index - 1) % len(self.selections)
             elif event.key == pygame.K_RIGHT:
                 self.selected_index = (self.selected_index + 1) % len(self.selections)
+            # Stop
             elif event.key == pygame.K_s:
                 self.timer_running = False
                 self.time_remaining = self.selections[self.current_phase]["duration"]
+                self.automatic_mode = False
+            # [A] toggles automatic mode on or off
             elif event.key == pygame.K_a:
                 self.automatic_mode = not self.automatic_mode
                 if self.automatic_mode:
@@ -125,6 +129,7 @@ class Pomodoro(GameState):
                 if self.selected_index == 3:
                     self.timer_running = not self.timer_running
                 else:
+                    self.automatic_mode = False
                     self.current_phase = self.selected_index
                     self.time_remaining = self.selections[self.current_phase][
                         "duration"
