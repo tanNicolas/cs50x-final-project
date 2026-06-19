@@ -1,9 +1,12 @@
 import pygame
 from main import GameState
+from pygame import Vector2
+import math
 
 RED = (255, 100, 100)
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
+GRAY = (60, 60, 60)
 
 
 class Pomodoro(GameState):
@@ -14,17 +17,32 @@ class Pomodoro(GameState):
         self.font_small = pygame.font.Font("assets/fonts/arcade.ttf", 40)
         self.font_emoji = pygame.font.Font("assets/fonts/segoe-ui-emoji_0.ttf", 120)
         self.timer_running = False
-        self.options = ["SHORT BREAK", "WORK", "LONG BREAK", "START"]
+        self.selections = [
+            {"text": "SHORT BREAK", "layout": "top_left"},
+            {"text": "WORK", "layout": "top_center"},
+            {"text": "LONG BREAK", "layout": "top_right"},
+            {"text": "START", "layout": "bottom_center"},
+        ]
         self.selected_index = 3
         self.time_remaining = 25 * 60
         self.total_time = 25 * 60
         self.automatic_mode = False
+        self.completed_pomodoros = 0
+        self.long_break_after_n_cicles = 3
 
     def startup(self, persistent_data):
         self.selected_index = 3
         self.time_remaining = 25 * 60
         self.total_time = 25 * 60
         self.timer_running = False
+        self.selections = [
+            {"text": "SHORT BREAK", "layout": "top_left"},
+            {"text": "WORK", "layout": "top_center"},
+            {"text": "LONG BREAK", "layout": "top_right"},
+            {"text": "START", "layout": "bottom_center"},
+        ]
+        self.automatic_mode = False
+        self.completed_pomodoros = 0
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(RED)
@@ -36,7 +54,7 @@ class Pomodoro(GameState):
         surface.blit(logo_text, logo_text.get_rect(center=(cx, 140)))
 
         # Progress bar
-        bar_width = 700
+        bar_width = surface.get_rect().width - 100
         bar_height = 10
         x = 50
         y = 50
@@ -50,59 +68,36 @@ class Pomodoro(GameState):
         clock_text = self.font_xlarge.render(timer_string, True, WHITE)
         surface.blit(clock_text, clock_text.get_rect(center=(cx, cy + 40)))
 
-        # Short Break
-        short_break_color = WHITE if 0 == self.selected_index else BLACK
-        short_break_text = self.font_small.render(
-            self.options[0].replace(" ", "\n"),
-            True,
-            short_break_color,
-        )
-        surface.blit(
-            short_break_text,
-            short_break_text.get_rect(
-                center=(cx - 250, cy - 120 + 40),
-            ),
-        )
+        for index, option in enumerate(self.selections):
+            if self.selected_index == index:
+                text_surf = self.font_small.render(option["text"], True, WHITE)
+            else:
+                text_surf = self.font_small.render(option["text"], True, BLACK)
 
-        # Pomodoro / Work
-        pomodoro_color = WHITE if 1 == self.selected_index else BLACK
-        pomodoro_text = self.font_small.render(
-            self.options[1],
-            True,
-            pomodoro_color,
-        )
-        surface.blit(
-            pomodoro_text,
-            pomodoro_text.get_rect(center=(cx, cy - 120 + 40)),
-        )
+            # Calculate rect based on layout type
+            if option["layout"] == "top_center":
+                rect = text_surf.get_rect(center=(cx, cy - 90))
+            elif option["layout"] == "top_left":
+                rect = text_surf.get_rect(center=(cx - 250, cy - 110))
+            elif option["layout"] == "top_right":
+                rect = text_surf.get_rect(center=(cx + 250, cy - 110))
+            elif option["layout"] == "bottom_center":
+                rect = text_surf.get_rect(center=(cx, cy + 150))
 
-        # Long Break
-        long_break_color = WHITE if 2 == self.selected_index else BLACK
-        long_break_text = self.font_small.render(
-            self.options[2].replace(" ", "\n"),
-            True,
-            long_break_color,
-        )
-        surface.blit(
-            long_break_text,
-            long_break_text.get_rect(
-                center=(cx + 250, cy - 120 + 40),
-            ),
-        )
-
-        # START
-        start_color = WHITE if 3 == self.selected_index else BLACK
-        start_text = self.font_small.render(
-            self.options[3],
-            True,
-            start_color,
-        )
-        surface.blit(
-            start_text,
-            start_text.get_rect(center=(cx, cy + 120 + 40)),
-        )
+            surface.blit(text_surf, rect)
 
         # Info
+        if self.automatic_mode:
+            # Calculate remaining pomodoros in the current cycle
+            rem = self.long_break_after_n_cicles - (
+                self.completed_pomodoros % self.long_break_after_n_cicles
+            )
+            mode = f"Automatic (Long Break in {rem})"
+        else:
+            mode = "Manual"
+
+        mode_text = self.font_small.render(f"Mode: {mode}", True, BLACK)
+        surface.blit(mode_text, (50, surface.get_rect().height - 70))
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
@@ -112,13 +107,14 @@ class Pomodoro(GameState):
                 self.next_state = "MENU"
                 self.done = True
             elif event.key == pygame.K_LEFT:
-                self.selected_index = (self.selected_index - 1) % len(self.options)
+                self.selected_index = (self.selected_index - 1) % len(self.selections)
             elif event.key == pygame.K_RIGHT:
-                self.selected_index = (self.selected_index + 1) % len(self.options)
+                self.selected_index = (self.selected_index + 1) % len(self.selections)
             elif event.key == pygame.K_RETURN:
                 if self.selected_index == 3:
                     self.timer_running = True
-                    print(self.timer_running)
+            elif event.key == pygame.K_a:
+                self.automatic_mode = not self.automatic_mode
 
     def update(self, dt):
         if not self.timer_running:
