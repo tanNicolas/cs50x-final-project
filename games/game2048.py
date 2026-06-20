@@ -153,6 +153,9 @@ class Game2048(GameState):
         for event in events:
             if event.type != pygame.KEYDOWN:
                 continue
+            if event.key == pygame.K_ESCAPE:
+                self.next_state = "MENU"
+                self.done = True
 
             moved = False
             if event.key == pygame.K_UP:

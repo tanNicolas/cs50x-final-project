@@ -167,6 +167,9 @@ class SnakeGame(GameState):
                 self.snake.direction = Vector2(1, 0)
             elif event.key == pygame.K_LEFT and self.snake.locked_direction.x != 1:
                 self.snake.direction = Vector2(-1, 0)
+            elif event.key == pygame.K_ESCAPE:
+                self.next_state = "MENU"
+                self.done = True
 
     def update(self, dt):
         if self.game_active:
@@ -247,6 +250,9 @@ class SnakeRetry(GameState):
                 self.next_state = "SNAKE"
                 self.done = True
             elif event.key == pygame.K_m:  # 'M' to exit to menu
+                self.next_state = "MENU"
+                self.done = True
+            elif event.key == pygame.K_ESCAPE:
                 self.next_state = "MENU"
                 self.done = True
             elif event.key == pygame.K_c:  # 'C' to change speed
