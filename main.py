@@ -2,6 +2,10 @@ import sys
 
 import pygame
 
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+BLUE = (0, 1, 35)
+
 
 class GameState:
     """Abstract base class for all real scene states to inherit from."""
@@ -38,29 +42,43 @@ class Menu(GameState):
 
     def __init__(self):
         super().__init__()
+        self.font_large = pygame.font.Font("assets/fonts/arcade.ttf", 70)
+        self.font_small = pygame.font.Font("assets/fonts/arcade.ttf", 42)
+        self.games = [
+            ("Snake", "SNAKE_MENU"),
+            ("Pomodoro", "POMODORO_INSTRUCTIONS"),
+            ("2048", "2048"),
+            ("Asteroids (AI)", "ASTEROIDS_MENU"),
+        ]
+        self.selected_index = 0
 
     def draw(self, surface: pygame.surface.Surface):
-        surface.fill((0, 0, 0))
-        font = pygame.font.Font("assets/fonts/arcade.ttf", 70)
-        text = font.render("CS50x Final Project", True, (255, 255, 255))
-        rect = text.get_rect(midtop=(surface.get_rect().centerx, 80))
-        surface.blit(text, rect)
+        surface.fill(BLUE)
+        title = self.font_large.render("CS50x Final Project", True, WHITE)
+        rect = title.get_rect(midtop=(surface.get_rect().centerx, 80))
+        surface.blit(title, rect)
+
+        subtitle = self.font_small.render("Select a Game", True, (180, 180, 180))
+        surface.blit(
+            subtitle, subtitle.get_rect(midtop=(surface.get_rect().centerx, 230))
+        )
+
+        for i, (name, _) in enumerate(self.games):
+            color = (255, 100, 100) if i == self.selected_index else WHITE
+            text = self.font_small.render(name, True, color)
+            rect = text.get_rect(center=(surface.get_rect().centerx, 330 + i * 60))
+            surface.blit(text, rect)
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
             if event.type != pygame.KEYDOWN:
                 continue
-            if event.key == pygame.K_r:
-                self.next_state = "SNAKE_MENU"
-                self.done = True
-            if event.key == pygame.K_p:
-                self.next_state = "POMODORO_INSTRUCTIONS"
-                self.done = True
-            if event.key == pygame.K_2:
-                self.next_state = "2048"
-                self.done = True
-            if event.key == pygame.K_a:
-                self.next_state = "ASTEROIDS_MENU"
+            if event.key == pygame.K_UP:
+                self.selected_index = (self.selected_index - 1) % len(self.games)
+            elif event.key == pygame.K_DOWN:
+                self.selected_index = (self.selected_index + 1) % len(self.games)
+            elif event.key == pygame.K_RETURN:
+                self.next_state = self.games[self.selected_index][1]
                 self.done = True
 
 
