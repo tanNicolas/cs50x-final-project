@@ -5,6 +5,7 @@ RED = (255, 100, 100)
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 GRAY = (60, 60, 60)
+GREEN = (41, 116, 121)
 
 
 class Pomodoro(GameState):
@@ -16,10 +17,30 @@ class Pomodoro(GameState):
         self.font_emoji = pygame.font.Font("assets/fonts/segoe-ui-emoji_0.ttf", 120)
         self.timer_running = False
         self.selections = [
-            {"text": "SHORT BREAK", "layout": "top_left", "duration": 5 * 60},
-            {"text": "WORK", "layout": "top_center", "duration": 25 * 60},
-            {"text": "LONG BREAK", "layout": "top_right", "duration": 15 * 60},
-            {"text": "START", "layout": "bottom_center", "duration": None},
+            {
+                "text": "SHORT BREAK",
+                "layout": "top_left",
+                "duration": 5 * 60,
+                "color": GREEN,
+            },
+            {
+                "text": "WORK",
+                "layout": "top_center",
+                "duration": 25 * 60,
+                "color": RED,
+            },
+            {
+                "text": "LONG BREAK",
+                "layout": "top_right",
+                "duration": 15 * 60,
+                "color": GREEN,
+            },
+            {
+                "text": "START",
+                "layout": "bottom_center",
+                "duration": None,
+                "color": None,
+            },
         ]
         self.selected_index = 3
         self.current_phase = 1  # Index tracking current phase (defaults to WORK)
@@ -39,7 +60,9 @@ class Pomodoro(GameState):
         self.completed_pomodoros = 0
 
     def draw(self, surface: pygame.surface.Surface):
-        surface.fill(RED)
+        # Change background color
+        bg_color = self.selections[self.current_phase]["color"]
+        surface.fill(bg_color)
         cy = surface.get_rect().centery
         cx = surface.get_rect().centerx
 
