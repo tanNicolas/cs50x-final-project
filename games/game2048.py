@@ -25,6 +25,7 @@ class Game2048(GameState):
     def __init__(self):
         super().__init__()
         self.font_large = pygame.font.Font("assets/fonts/arcade.ttf", 64)
+        self.font_small = pygame.font.Font("assets/fonts/arcade.ttf", 42)
         self.board = [[0] * 4 for _ in range(4)]
         self.game_over = False
         self.game_won = False
@@ -60,6 +61,24 @@ class Game2048(GameState):
                             )
                         ),
                     )
+
+        # Display win/lose messages with overlay
+        if self.game_won or self.game_over:
+            # Semi-transparent black overlay
+            overlay = pygame.Surface((800, 800), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 180))
+            surface.blit(overlay, (0, 0))
+
+            if self.game_won:
+                win_text = self.font_large.render("YOU WIN!", True, (0, 128, 0))
+                surface.blit(win_text, win_text.get_rect(center=(400, 360)))
+                restart_text = self.font_small.render("[R] to restart", True, WHITE)
+                surface.blit(restart_text, restart_text.get_rect(center=(400, 440)))
+            else:
+                lose_text = self.font_large.render("GAME OVER", True, RED)
+                surface.blit(lose_text, lose_text.get_rect(center=(400, 360)))
+                restart_text = self.font_small.render("[R] to restart", True, WHITE)
+                surface.blit(restart_text, restart_text.get_rect(center=(400, 440)))
 
     def generate_new_number(self):
         empty = [(i, j) for i in range(4) for j in range(4) if self.board[i][j] == 0]
@@ -169,5 +188,10 @@ class Game2048(GameState):
 
             if moved:
                 self.generate_new_number()
-                self.game_won = self.check_win()
-                self.game_over = self.check_loss()
+                if not self.game_over and not self.game_won:
+                    self.game_won = self.check_win()
+                    self.game_over = self.check_loss()
+
+            # Restart game
+            if event.key == pygame.K_r and (self.game_over or self.game_won):
+                self.__init__()
