@@ -59,6 +59,9 @@ class Menu(GameState):
             if event.key == pygame.K_2:
                 self.next_state = "2048"
                 self.done = True
+            if event.key == pygame.K_a:
+                self.next_state = "ASTEROIDS_MENU"
+                self.done = True
 
 
 class GameManager:
@@ -128,6 +131,7 @@ if __name__ == "__main__":
     from games.snake import SnakeGame, SnakeMenu, SnakeRetry
     from games.pomodoro import Pomodoro, PomodoroInstructions
     from games.game2048 import Game2048
+    from games.asteroids import AsteroidsGame, AsteroidsMenu, AsteroidsRetry
 
     game = GameManager(800, 800, "CS50x Final Project")
 
@@ -139,7 +143,9 @@ if __name__ == "__main__":
         "POMODORO_INSTRUCTIONS": PomodoroInstructions(),
         "POMODORO": Pomodoro(),
         "2048": Game2048(),
-
+        "ASTEROIDS_MENU": AsteroidsMenu(),
+        "ASTEROIDS_GAME": AsteroidsGame(),
+        "ASTEROIDS_RETRY": AsteroidsRetry(),
     }
     game.setup_states(states, "MENU")
     game.run()
