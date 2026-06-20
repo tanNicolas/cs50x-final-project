@@ -312,7 +312,7 @@ class AsteroidsGame(GameState):
             if event.key == pygame.K_ESCAPE:
                 self.next_state = "ASTEROIDS_MENU"
                 self.done = True
-            elif event.key == pygame.K_SPACE and self.ship and self.game_over:
+            elif event.key == pygame.K_r and self.ship and self.game_over:
                 self.startup(self.persist)
             elif event.key == pygame.K_SPACE:
                 self._fire_bullet()
@@ -445,7 +445,7 @@ class AsteroidsGame(GameState):
             )
             surface.blit(game_over_text, rect)
 
-            retry_text = self.font_small.render("Press SPACE to restart", True, WHITE)
+            retry_text = self.font_small.render("[R] to restart", True, WHITE)
             rect = retry_text.get_rect(
                 center=(self.screen_width // 2, self.screen_height // 2 + 20)
             )
