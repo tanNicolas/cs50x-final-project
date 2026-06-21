@@ -86,7 +86,7 @@ class GameManager:
     """Manages the main loop and coordinate state changes."""
 
     def __init__(self, width: int, height: int, title: str):
-        pygame.mixer.init(44100, -16, 2, 512)
+        pygame.mixer.init(44100, -16, 2, 128)
         pygame.init()
         icon = pygame.image.load("assets/images/gamepad_retro_icon.png")
         pygame.display.set_icon(icon)
