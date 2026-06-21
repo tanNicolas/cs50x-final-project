@@ -50,6 +50,8 @@ class Pomodoro(GameState):
         self.completed_pomodoros = 0
         self.long_break_after_n_cicles = 3
 
+        self.notification_sound = pygame.mixer.Sound("assets/sounds/notification.wav")
+
     def startup(self, persistent_data):
         self.selected_index = 3
         self.current_phase = 1
@@ -169,6 +171,7 @@ class Pomodoro(GameState):
             return
 
         self.timer_running = False
+        self.notification_sound.play()
 
         # Handle phase completion
         if self.current_phase == 1:
