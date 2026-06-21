@@ -32,6 +32,8 @@ class Game2048(GameState):
         self.cell_size = 800 / 4
         self.generate_new_number()
         self.generate_new_number()
+        self.win_sound = pygame.mixer.Sound("assets/sounds/smb_world_clear.wav")
+        self.loss_sound = pygame.mixer.Sound("assets/sounds/mb_touch.wav")
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(WHITE)
@@ -153,8 +155,9 @@ class Game2048(GameState):
     def check_win(self):
         result = any(2048 in row for row in self.board)
         if result:
-            print("Win")
+            self.win_sound.play()
         return result
+
     def check_loss(self):
         if any(0 in row for row in self.board):
             return False
@@ -165,7 +168,7 @@ class Game2048(GameState):
                     or self.board[j][i] == self.board[j + 1][i]
                 ):
                     return False
-        print("lost")
+        self.loss_sound.play()
         return True
 
     def handle_events(self, events: list[pygame.event.Event]):
