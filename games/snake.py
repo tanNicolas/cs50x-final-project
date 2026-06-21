@@ -140,8 +140,8 @@ class SnakeGame(GameState):
         self.snake_body_back_up = list(self.snake.body)
 
         # Sounds
-        self.food_sound = pygame.mixer.Sound("assets/sounds/food.wav")
-        self.collision_sound = pygame.mixer.Sound("assets/sounds/dead.wav")
+        self.food_sound = pygame.mixer.Sound("assets/sounds/snake_food.wav")
+        self.collision_sound = pygame.mixer.Sound("assets/sounds/snake_dead.wav")
 
 
     def startup(self, persistent_data):
