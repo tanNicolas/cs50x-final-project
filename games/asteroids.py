@@ -193,7 +193,7 @@ class Asteroid:
 
     def __init__(self, x=None, y=None, size="large", speed_multiplier=1.0):
         screen = pygame.display.get_surface()
-        assert screen
+        assert screen  # to shut un pylance
         screen_width = screen.get_width()
         screen_height = screen.get_height()
 
@@ -266,9 +266,6 @@ class Asteroid:
         pygame.draw.polygon(surface, WHITE, world_verts, 2)
 
 
-
-
-
 class AsteroidsGame(GameState):
     def __init__(self):
         super().__init__()
@@ -283,6 +280,10 @@ class AsteroidsGame(GameState):
         self.game_over = False
         self.screen_width = 800
         self.screen_height = 800
+        self.bullet_sound = pygame.mixer.Sound("assets/sounds/smb_fireball.wav")
+        self.asteroid_hit_sound = pygame.mixer.Sound("assets/sounds/smb_breakblock.wav")
+        self.ship_collision = pygame.mixer.Sound("assets/sounds/smb_bowserfire.wav")
+        self.game_over_sound = pygame.mixer.Sound("assets/sounds/smb_bowserfalls.wav")
 
     def startup(self, persistent_data):
         self.lives = persistent_data.get("lives", 3)
@@ -329,6 +330,7 @@ class AsteroidsGame(GameState):
 
     def _fire_bullet(self):
         if self.ship and len(self.bullets) < 5 and not self.game_over:
+            self.bullet_sound.play()
             self.bullets.append(Bullet(self.ship.position, self.ship.rotation))
 
     def update(self, dt):
@@ -368,6 +370,7 @@ class AsteroidsGame(GameState):
                     < asteroid.radius + bullet.radius
                 ):
                     self.bullets.remove(bullet)
+                    self.asteroid_hit_sound.play()
                     self._split_asteroid(asteroid, speed_multiplier)
                     self.asteroids.remove(asteroid)
                     break
@@ -401,8 +404,10 @@ class AsteroidsGame(GameState):
                     < asteroid.radius + self.ship.radius
                 ):
                     self.lives -= 1
+                    self.ship_collision.play()
                     if self.lives <= 0:
                         self.game_over = True
+                        self.game_over_sound.play()
                     else:
                         self.ship = Ship(
                             self.screen_width // 2, self.screen_height // 2
