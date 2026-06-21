@@ -32,8 +32,8 @@ class Game2048(GameState):
         self.cell_size = 800 / 4
         self.generate_new_number()
         self.generate_new_number()
-        self.win_sound = pygame.mixer.Sound("assets/sounds/smb_world_clear.wav")
-        self.loss_sound = pygame.mixer.Sound("assets/sounds/mb_touch.wav")
+        self.win_sound = pygame.mixer.Sound("assets/sounds/2048_win.wav")
+        self.loss_sound = pygame.mixer.Sound("assets/sounds/2048_loss.wav")
 
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(WHITE)

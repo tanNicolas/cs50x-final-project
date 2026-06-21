@@ -280,10 +280,14 @@ class AsteroidsGame(GameState):
         self.game_over = False
         self.screen_width = 800
         self.screen_height = 800
-        self.bullet_sound = pygame.mixer.Sound("assets/sounds/smb_fireball.wav")
-        self.asteroid_hit_sound = pygame.mixer.Sound("assets/sounds/smb_breakblock.wav")
-        self.ship_collision = pygame.mixer.Sound("assets/sounds/smb_bowserfire.wav")
-        self.game_over_sound = pygame.mixer.Sound("assets/sounds/smb_bowserfalls.wav")
+        self.bullet_sound = pygame.mixer.Sound("assets/sounds/asteroid_bullet.wav")
+        self.asteroid_hit_sound = pygame.mixer.Sound("assets/sounds/asteroid_hit.wav")
+        self.ship_collision = pygame.mixer.Sound(
+            "assets/sounds/asteroids_ship_collision.wav"
+        )
+        self.game_over_sound = pygame.mixer.Sound(
+            "assets/sounds/asteroids_game_over.wav"
+        )
 
     def startup(self, persistent_data):
         self.lives = persistent_data.get("lives", 3)
