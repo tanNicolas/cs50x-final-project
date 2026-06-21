@@ -153,7 +153,6 @@ class SnakeGame(GameState):
         self.game_active = True
         self.move_timer = 0.0
         self.move_delay = self.persist.get("move_delay")
-        print(self.persist)
         self.blinking = False
         self.blink_timer = 0.0
         self.death_animation_timer = 0.0

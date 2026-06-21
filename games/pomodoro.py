@@ -50,7 +50,7 @@ class Pomodoro(GameState):
         self.completed_pomodoros = 0
         self.long_break_after_n_cicles = 3
 
-        self.notification_sound = pygame.mixer.Sound("assets/sounds/notification.wav")
+        self.notification_sound = pygame.mixer.Sound("assets/sounds/pomodoro_notification.wav")
 
     def startup(self, persistent_data):
         self.selected_index = 3
