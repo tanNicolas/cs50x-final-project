@@ -139,6 +139,11 @@ class SnakeGame(GameState):
         # the head was going further than the play area
         self.snake_body_back_up = list(self.snake.body)
 
+        # Sounds
+        self.food_sound = pygame.mixer.Sound("assets/sounds/food.wav")
+        self.collision_sound = pygame.mixer.Sound("assets/sounds/dead.wav")
+
+
     def startup(self, persistent_data):
         super().startup(persistent_data)
         # Reset game state for a new round
@@ -217,6 +222,7 @@ class SnakeGame(GameState):
 
     def check_food_eaten(self):
         if self.snake.body[0] == self.food.position:
+            self.food_sound.play()
             self.snake.is_growing = True
             self.food.position = self.food.generate_valid_position(self.snake.body)
             self.score += 1
@@ -228,6 +234,7 @@ class SnakeGame(GameState):
         self_hit = head in self.snake.body[1:]
 
         if edge_hit or self_hit:
+            self.collision_sound.play()
             self.snake.body = self.snake_body_back_up
             self.game_active = False
             self.blinking = True
