@@ -48,7 +48,7 @@ class Menu(GameState):
             ("Snake", "SNAKE_MENU"),
             ("Pomodoro", "POMODORO_INSTRUCTIONS"),
             ("2048", "2048"),
-            ("Asteroids (AI)", "ASTEROIDS_MENU"),
+            ("Asteroids", "ASTEROIDS_MENU"),
         ]
         self.selected_index = 0
 
