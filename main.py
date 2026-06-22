@@ -5,6 +5,7 @@ import pygame
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 BLUE = (0, 1, 35)
+GREY = (180, 180, 180)
 
 
 class GameState:
@@ -55,19 +56,24 @@ class Menu(GameState):
     def draw(self, surface: pygame.surface.Surface):
         surface.fill(BLUE)
         title = self.font_large.render("CS50x Final Project", True, WHITE)
-        rect = title.get_rect(midtop=(surface.get_rect().centerx, 80))
+        surface_rect = surface.get_rect()
+        rect = title.get_rect(midtop=(surface_rect.centerx, 80))
         surface.blit(title, rect)
 
-        subtitle = self.font_small.render("Select a Game", True, (180, 180, 180))
-        surface.blit(
-            subtitle, subtitle.get_rect(midtop=(surface.get_rect().centerx, 230))
-        )
+        subtitle = self.font_small.render("Select a Game", True, GREY)
+        surface.blit(subtitle, subtitle.get_rect(midtop=(surface_rect.centerx, 230)))
 
         for i, (name, _) in enumerate(self.games):
             color = (255, 100, 100) if i == self.selected_index else WHITE
             text = self.font_small.render(name, True, color)
-            rect = text.get_rect(center=(surface.get_rect().centerx, 330 + i * 60))
+            rect = text.get_rect(center=(surface_rect.centerx, 330 + i * 60))
             surface.blit(text, rect)
+
+        footer = self.font_small.render("Nicolas Gaete Tan, 2026", True, GREY)
+        surface.blit(
+            footer,
+            footer.get_rect(midtop=(surface_rect.centerx, surface_rect.height - 50)),
+        )
 
     def handle_events(self, events: list[pygame.event.Event]):
         for event in events:
