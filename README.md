@@ -82,7 +82,7 @@ cs50x-final-project/
 
 ## State Machine Design Pattern
 
-This project implements a **Finite State Machine (FSM)** design pattern to manage the various game screens and transitions between them. A [state machine] (https://en.wikipedia.org/wiki/Finite-state_machine) is a programming paradigm where an application can be in one of several discrete "states," and transitions between these states are explicitly defined. This pattern was well suited because it consists of distinct games, gameplay, pause screens, game-over screens that need to flow into one another in controlled ways.
+This project implements a **Finite State Machine (FSM)** design pattern to manage the various game screens and transitions between them. A [State machine](https://en.wikipedia.org/wiki/Finite-state_machine) is a programming paradigm where an application can be in one of several discrete "states," and transitions between these states are explicitly defined. This pattern was well suited because it consists of distinct games, gameplay, pause screens, game-over screens that need to flow into one another in controlled ways.
 
 ### GameState Base Class
 
