@@ -1,4 +1,4 @@
-import sys
+import asyncio
 
 import pygame
 
@@ -92,10 +92,16 @@ class GameManager:
     """Manages the main loop and coordinate state changes."""
 
     def __init__(self, width: int, height: int, title: str):
-        pygame.mixer.init(44100, -16, 2, 128)
+        try:
+            pygame.mixer.init(44100, -16, 2, 512)
+        except pygame.error:
+            pass  # audio may be unavailable
         pygame.init()
-        icon = pygame.image.load("assets/images/gamepad_retro_icon.png")
-        pygame.display.set_icon(icon)
+        try:
+            icon = pygame.image.load("assets/images/gamepad_retro_icon.png")
+            pygame.display.set_icon(icon)
+        except pygame.error:
+            pass  # window icons are not supported in the browser
         self.screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption(title)
         self.clock = pygame.time.Clock()
@@ -123,8 +129,7 @@ class GameManager:
         self.state = self.state_dict[self.state_name]
         self.state.startup(previous_data)
 
-    def run(self):
-        """The main game loop."""
+    async def run(self):
         while self.running:
             # This is for frame independence
             dt = self.clock.tick(60) / 1000.0  # divided by 1000 to get seconds
@@ -148,11 +153,14 @@ class GameManager:
 
             pygame.display.flip()
 
+            # Required by pygbag
+            await asyncio.sleep(0)
+
         pygame.quit()
-        sys.exit()
 
 
-if __name__ == "__main__":
+async def main():
+    """Async entry point required by pygbag."""
     from games.snake import SnakeGame, SnakeMenu, SnakeRetry
     from games.pomodoro import Pomodoro, PomodoroInstructions
     from games.game2048 import Game2048
@@ -173,4 +181,8 @@ if __name__ == "__main__":
         "ASTEROIDS_RETRY": AsteroidsRetry(),
     }
     game.setup_states(states, "MENU")
-    game.run()
+    await game.run()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
