@@ -1,54 +1,35 @@
 # CS50x Final Project: Game Collection
 
-A collection of classic games built with Python and Pygame with an Atari retro look.
+A collection of classic games built with Python and Pygame, with an Atari retro look as final project
+to [CS50x Introduction to the intellectual enterprises of computer science and the art of programming](https://cs50.harvard.edu/x/).  
+You can visit a wasm browser version hosted in GitHub [here](https://tannicolas.github.io/cs50x-final-project-wasm/), thanks to [pygbag](https://pygame-web.github.io/wiki/pygbag/).
 
-![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)
-![Pygame](https://img.shields.io/badge/Pygame-2.0+-green.svg)
-![CS50](https://img.shields.io/badge/CS50x-Final%20Project-orange.svg)
+> **Specification:** <https://cs50.harvard.edu/x/project/>
 
-## Requirements
+## Demo
 
-- Python 3.12 or higher
-- Pygame library
+A video is **required** by the course
 
-## Installation
+[![Final Project](https://img.youtube.com/vi/pmlOocSbXXA/0.jpg)](https://www.youtube.com/watch?v=pmlOocSbXXA)
 
-1. Clone repo:
+## Setup & Run
 
 ```bash
 git clone https://github.com/yourusername/cs50x-final-project.git
 cd cs50x-final-project
-```
-
-2. Install dependencies using either **pip** or **uv**:
-
-### Using pip
-
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### Using uv
-
-```bash
-# Install uv if you haven't already (macOS/Linux)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Windows
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-# Create venv and install dependencies
-uv venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-uv sync
-```
-
-## How to Run
-
-```bash
 python main.py
+```
+
+Or with [uv](https://docs.astral.sh/uv/): `uv sync` then `python main.py`.
+
+### Run in the browser (optional)
+
+```bash
+pip install pygbag
+./build_web.sh
+cd build/web && python -m http.server 8000   # open http://localhost:8000
 ```
 
 ## Controls
@@ -67,46 +48,25 @@ python main.py
 
 ```
 cs50x-final-project/
-├── main.py              # Main entry point and game state manager
-├── pyproject.toml       # Project configuration
-├── assets/
-│   ├── fonts/           # Custom arcade fonts
-│   ├── images/          # Game sprites and logos
-│   └── sounds/          # Sound effects
-└── games/
-    ├── snake.py         # Snake game implementation
-    ├── pomodoro.py      # Pomodoro timer
-    ├── game2048.py      # 2048 puzzle game
-    └── asteroids.py     # Asteroids with AI
+├── main.py              # Entry point, GameState & GameManager
+├── build_web.sh         # Build browser version with pygbag
+├── assets/              # fonts/, images/, sounds/
+└── games/               # snake.py, pomodoro.py, game2048.py, asteroids.py
 ```
 
-## State Machine Design Pattern
+## Design: State Machine
 
-This project implements a **Finite State Machine (FSM)** design pattern to manage the various game screens and transitions between them. A [State machine](https://en.wikipedia.org/wiki/Finite-state_machine) is a programming paradigm where an application can be in one of several discrete "states," and transitions between these states are explicitly defined. This pattern was well suited because it consists of distinct games, gameplay, pause screens, game-over screens that need to flow into one another in controlled ways.
+The game uses a [finite state machine](https://en.wikipedia.org/wiki/Finite-state_machine) so every screen (menu, game, retry) is an isolated `GameState`.
 
-### GameState Base Class
+- **`GameState`** — base class with a four-step lifecycle: `startup()` (receive data from the previous state), `handle_events()`, `update(dt)`, `draw(surface)`. Each state sets `done = True` and `next_state` when it wants to leave; `cleanup()` passes persistent data forward.
+- **`GameManager`** — holds all states in `state_dict` (keyed by names like `"MENU"`, `"SNAKE"`, `"ASTEROIDS_GAME"`), runs the main loop, and calls `flip_state()` on transitions.
 
-At the core of this architecture is the abstract `GameState` class, which serves as blueprint for every screen in the application. Each state represents a single, self-contained unit of the game such as the main menu, a specific game menu to select difficulty, an instruction screen, or a retry/game-over screen.
-
-Every `GameState` subclass implements four key methods that define the lifecycle of a state: `startup()`, `handle_events()`, `update()`, and `draw()`. The `startup()` method is invoked when entering a state and receives persistent data from the previous state—such as the player's score or selected options. The `handle_events()` method processes user input, allowing each state to respond to keyboard or mouse events independently. The `update()` method contains the core logic and physics calculations, executed every frame with delta-time support for frame-rate independence. Finally, `draw()` renders the state's visuals onto the screen.
-
-Each state also tracks its own completion status through two important attributes: `done` which is a boolean flag that signals when the state wishes to exit, and `next_state` that is a string identifier specifying which state should follow. The `cleanup()` method handles the transition by resetting the `done` flag and returning persistent data forward to the next state.
-
-### GameManager Class
-
-The `GameManager` class orchestrates the entire application by maintaining a dictionary of all possible states, tracking the currently active state, and controlling the main game loop. During initialization, the manager loads all states into its `state_dict` dictionary, mapping string identifiers (like "MENU", "SNAKE", or "ASTEROIDS_GAME") to their corresponding state objects.
-
-The `run()` method implements the classic game loop structure: it continuously processes events, checks for state transitions, and executes the active state's lifecycle methods. When a state sets its `done` flag to `True`, the manager calls `flip_state()` to handle the transition. This method calls `cleanup()` on the departing state to retrieve its data, updates the active state reference, and calls `startup()` on the new state to pass along that data.
-
-This separation of concerns ensures that each game or menu screen only needs to focus on its own behavior—the state manager handles the complexities of coordinating between them.
-
-### Benefits of this Architecture
-
-The state machine pattern provides some advantages for this multi-game project.
-- **Reduction of spaghetti code**: I started writing the project without a design pattern in mind, after some hours it started looking like an if-else hell (although some of that is still present). A design pattern was almost naturally needed.
-- **Separation of concerns**: each game and menu operates independently without knowledge of other games.  The `persist` dictionary allows states to share data between state, such as passing a score from a completed game to a retry screen.
-- **Scalability**: adding new features, such as menus or another games becomes much simpler.
+Why it was used: it keeps each game self-contained, avoids if/else spaghetti, makes shared data (scores, options) easy to pass around, and makes adding new games or menus simple.
 
 ## Testing
 
-Currently only via manual testing. I still haven't studied automated test suites in pygame, will add that in the near future.
+Manual testing only for now; automated tests are a future addition.
+
+## Certificate
+
+[![cs50x-certificate](./CS50x.png)](https://cs50.harvard.edu/certificates/cb2a472f-01d0-4c35-94ad-08ad013584f7)
