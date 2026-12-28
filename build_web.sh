@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build a browser (WASM) version of the game with pygbag.
-# Output lands in build/web/
+# wasm version of the game with pygbag.
+# output in build/web/
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -9,7 +9,7 @@ STAGE="webapp"
 rm -rf "$STAGE" build/web
 mkdir -p "$STAGE"
 
-# Only ship what the game needs (no .venv, .git, README, etc.)
+# only ship what the game needs
 cp main.py "$STAGE"/
 cp -r games assets "$STAGE"/
 find "$STAGE" -name '__pycache__' -type d -prune -exec rm -rf {} +
