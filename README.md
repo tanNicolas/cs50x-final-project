@@ -1,10 +1,11 @@
 # CS50x Final Project: Game Collection
 
 A collection of classic games built with Python and Pygame, with an Atari retro look as final project
-to [CS50x Introduction to the intellectual enterprises of computer science and the art of programming](https://cs50.harvard.edu/x/).  
-You can visit a wasm browser version hosted in GitHub [here](https://tannicolas.github.io/cs50x-final-project-wasm/), thanks to [pygbag](https://pygame-web.github.io/wiki/pygbag/).
+to [CS50x Introduction to the intellectual enterprises of computer science and the art of programming](https://cs50.harvard.edu/x/).
 
 > **Specification:** <https://cs50.harvard.edu/x/project/>
+
+You can visit a wasm browser version hosted in GitHub [here](https://tannicolas.github.io/cs50x-final-project-wasm/), thanks to [pygbag](https://pygame-web.github.io/wiki/pygbag/).
 
 ## Demo
 
